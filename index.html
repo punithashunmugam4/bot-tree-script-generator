@@ -3,84 +3,452 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Script Tree Flow Generator</title>
-    <link rel="stylesheet" href="style.css" />
+    <title>ARPA Studio — Visual RPA &amp; API Automation Builder</title>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0"
     />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,500,0,0"
+      rel="stylesheet"
+    /> 
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="app-container">
-      <aside class="sidebar">
-        <h2>Script Builder</h2>
-        <p class="sidebar-hint">Manage workflow nodes.</p>
+    <div class="app-shell">
+      <!-- Top Developer Toolbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            id="toggle-inspector-btn"
+            class="btn btn-secondary active-mode"
+            title="Toggle JSON &amp; Compiler Panel (Shortcut: Ctrl+J)"
+          >
+            <span class="material-symbols-outlined">dock_to_right</span>
+            <span>Panel</span>
+          </button>
 
-        <hr />
-        <div class="json-controls">
-          <h4>Generated Script</h4>
+          <div class="brand">
+            <div class="brand-icon">
+              <span class="material-symbols-outlined">account_tree</span>
+            </div>
+            <div>
+              <h1>ARPA Studio</h1>
+            </div>
+          </div>
+
+          <div class="divider-v"></div>
+
+          <div class="bot-picker-group">
+            <span class="material-symbols-outlined input-icon">smart_toy</span>
+            <select id="bot-select" aria-label="Select Bot">
+              <option value="">-- Loading Bots... --</option>
+            </select>
+          </div>
+
+          <button
+            id="load-sample-btn"
+            class="btn btn-ghost"
+            title="Load MoviesMod Sample Tree"
+          >
+            <span class="material-symbols-outlined">science</span>
+            <span>Sample</span>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <button
+            id="add-node-btn"
+            class="btn btn-secondary"
+            title="Create New Node (Shortcut: N)"
+          >
+            <span class="material-symbols-outlined">add_circle</span>
+            <span>New Node</span>
+            <kbd class="kbd-hint">N</kbd>
+          </button>
+
+          <button
+            id="connect-mode-btn"
+            class="btn btn-secondary"
+            title="Connect Arrow Between Nodes (Shortcut: C)"
+          >
+            <span class="material-symbols-outlined">conversion_path</span>
+            <span>Connect</span>
+            <kbd class="kbd-hint">C</kbd>
+          </button>
+
+          <button
+            id="compile-all-btn"
+            class="btn btn-secondary"
+            title="Compile All Nodes (Shortcut: Ctrl+B)"
+          >
+            <span class="material-symbols-outlined">build_circle</span>
+            <span>Compile</span>
+          </button>
+
+          <button
+            id="run-flow-btn"
+            class="btn btn-accent"
+            title="Dry-Run Tree in Sandbox (Shortcut: Ctrl+Enter)"
+          >
+            <span class="material-symbols-outlined">play_arrow</span>
+            <span>Dry-Run</span>
+          </button>
+
+          <div class="divider-v"></div>
+
           <button
             id="upload-json-btn"
-            class="btn secondary-btn"
-            title="Upload script json"
+            class="btn btn-icon-label"
+            title="Import JSON Script"
           >
-            <span class="material-symbols-outlined">upload</span>
+            <span class="material-symbols-outlined">upload_file</span>
           </button>
-          <button
-            id="copy-json-btn"
-            class="btn secondary-btn"
-            title="Copy Code"
-          >
-            <span class="material-symbols-outlined" id="copyIcon"
-              >content_copy</span
-            >
-          </button>
+
           <button
             id="download-json-btn"
-            class="btn secondary-btn"
-            title="Download Script json"
+            class="btn btn-icon-label"
+            title="Download JSON Script (Shortcut: Ctrl+D)"
           >
             <span class="material-symbols-outlined">download</span>
           </button>
+
+          <button
+            id="cloud-settings-btn"
+            class="btn btn-icon-only"
+            title="Cloud Storage Settings"
+          >
+            <span class="material-symbols-outlined">tune</span>
+          </button>
+
+          <button
+            id="save-cloud-json-btn"
+            class="btn btn-primary"
+            title="Save Tree to Cloud (Shortcut: Ctrl+S)"
+          >
+            <span class="material-symbols-outlined">cloud_upload</span>
+            <span>Save Cloud</span>
+          </button>
+
+          <button
+            id="shortcuts-btn"
+            class="btn btn-icon-only"
+            title="Keyboard Shortcuts (?)"
+          >
+            <span class="material-symbols-outlined">keyboard</span>
+          </button>
+
           <button
             id="reset-json-btn"
-            class="btn secondary-btn"
-            title="Reset working Script"
+            class="btn btn-danger-ghost"
+            title="Reset Workflow"
           >
-            <span class="material-symbols-outlined">refresh</span>
+            <span class="material-symbols-outlined">restart_alt</span>
           </button>
         </div>
-        <div class="json-controls">
-          <select id="bot-select"></select>
-        
-        <button
-          id="save-cloud-json-btn"
-          class="btn secondary-btn"
-          title="Save to Cloud"
-          >
-            <span class="material-symbols-outlined">save</span>
-          </button>
-        </div>
-        <pre id="json-preview">{}</pre>
-      </aside>
+      </header>
 
-      <main class="canvas-workspace">
-        <div class="tree-grid-wrapper">
-          <div id="tree-container" class="tree-grid"></div>
+      <!-- Main Workspace -->
+      <main class="main-workspace">
+        <!-- Left Collapsible Panel (JSON Output + Compiler & Sandbox) -->
+        <aside id="inspector-panel" class="inspector-panel">
+          <div class="panel-tabs">
+            <button id="tab-json-btn" class="panel-tab active">
+              <span class="material-symbols-outlined">data_object</span>
+              <span>JSON Output</span>
+            </button>
+            <button id="tab-console-btn" class="panel-tab">
+              <span class="material-symbols-outlined">terminal</span>
+              <span>Compiler &amp; Sandbox</span>
+            </button>
+            <button
+              id="close-inspector-btn"
+              class="btn btn-icon-only panel-close-btn"
+              title="Close Panel (Ctrl+J)"
+              aria-label="Close left panel"
+            >
+              <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+          </div>
+
+          <div id="json-panel" class="panel-content active">
+            <div class="panel-toolbar">
+              <span class="panel-meta">ARPA Schema v1.0</span>
+              <button id="copy-json-btn" class="btn btn-mini">
+                <span id="copyIcon" class="material-symbols-outlined">
+                  content_copy
+                </span>
+                <span>Copy JSON</span>
+              </button>
+            </div>
+            <pre id="json-preview" class="code-preview"></pre>
+          </div>
+
+          <div id="console-panel" class="panel-content">
+            <div class="panel-toolbar">
+              <span class="panel-meta">JS Compiler &amp; Mock Runtime</span>
+              <button id="clear-console-btn" class="btn btn-mini">
+                <span class="material-symbols-outlined">delete_sweep</span>
+                <span>Clear</span>
+              </button>
+            </div>
+
+            <div class="console-section">
+              <div class="console-output" id="console-output">
+                <div class="console-empty">
+                  Click <strong>Compile</strong> or <strong>Dry-Run</strong> to
+                  inspect syntax checks, <code>console.log</code> output, and
+                  route transitions.
+                </div>
+              </div>
+            </div>
+
+            <div class="vars-section">
+              <div class="vars-header">
+                <span>Sandbox <code>globalVars</code></span>
+              </div>
+              <div id="global-vars-view" class="vars-grid">
+                <span class="vars-empty">No variables set yet.</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Center/Main Interactive Tree Column -->
+        <div class="canvas-column">
+          <div class="canvas-hud-top">
+            <button
+              id="reopen-inspector-btn"
+              class="hud-pill hud-btn hidden"
+              title="Open JSON &amp; Compiler Panel (Ctrl+J)"
+            >
+              <span class="material-symbols-outlined">chevron_right</span>
+              <span>JSON &amp; Compiler</span>
+            </button>
+
+            <div class="hud-pill" id="flow-stats-pill">
+              <span class="dot-status ok"></span>
+              <span id="node-count-label">2 Nodes</span>
+            </div>
+
+            <!-- Search Node ID / Name -->
+            <div class="node-search-box" id="node-search-box">
+              <span class="material-symbols-outlined node-search-icon">
+                search
+              </span>
+              <input
+                type="text"
+                id="node-search-input"
+                placeholder="Search Node ID or name (/)"
+                autocomplete="off"
+                aria-label="Search Node by ID or name"
+              />
+              <kbd class="kbd-hint">/</kbd>
+              <div
+                id="node-search-results"
+                class="node-search-results hidden"
+              ></div>
+            </div>
+
+            <div class="hud-pill connect-banner hidden" id="connect-banner">
+              <span class="material-symbols-outlined">conversion_path</span>
+              <span id="connect-banner-text">
+                Connect Mode: Click source node
+              </span>
+              <button id="cancel-connect-btn" class="banner-cancel-btn">
+                Esc
+              </button>
+            </div>
+          </div>
+
+          <section class="canvas-workspace" id="canvas-workspace">
+            <div class="canvas-stage" id="canvas-stage">
+              <canvas id="arrow-canvas"></canvas>
+              <div id="tree-container"></div>
+            </div>
+          </section>
+
+          <!-- Zoom & Layout Controls -->
+          <div class="zoom-controls">
+            <button id="zoom-out-btn" class="zoom-btn" title="Zoom Out (-)">
+              <span class="material-symbols-outlined">remove</span>
+            </button>
+            <span id="zoom-level-label">100%</span>
+            <button id="zoom-in-btn" class="zoom-btn" title="Zoom In (+)">
+              <span class="material-symbols-outlined">add</span>
+            </button>
+            <button id="zoom-reset-btn" class="zoom-btn" title="Reset Zoom (0)">
+              <span class="material-symbols-outlined">center_focus_strong</span>
+            </button>
+            <div class="zoom-divider"></div>
+            <button
+              id="auto-layout-btn"
+              class="zoom-btn"
+              title="Reset Auto-Tree Layout"
+            >
+              <span class="material-symbols-outlined">auto_fix_high</span>
+            </button>
+          </div>
         </div>
       </main>
-      <div id="edit-drawer" class="edit-drawer">
-        <div id="drawer-resizer" class="drawer-resizer" aria-label="Resize drawer"></div>
-        <div class="drawer-header">
-          <h3 id="drawer-title">Configure Node</h3>
-          <button id="close-drawer-btn" class="btn close-btn">×</button>
+    </div>
+
+    <!-- Right Slide-Over Node Editor Drawer -->
+    <aside id="edit-drawer" class="edit-drawer" aria-hidden="true">
+      <div
+        id="drawer-resizer"
+        class="drawer-resizer"
+        title="Drag to resize"
+      ></div>
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <span class="material-symbols-outlined drawer-icon">code_blocks</span>
+          <h2 id="drawer-title">Configure Node</h2>
         </div>
-        <div id="drawer-body" class="drawer-body"></div>
+        <button
+          id="close-drawer-btn"
+          class="btn btn-icon-only"
+          title="Close (Esc)"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+
+    <!-- Cloud Configuration Modal -->
+    <div id="cloud-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>
+            <span class="material-symbols-outlined">cloud_sync</span>
+            Cloud Storage Settings
+          </h3>
+          <button id="close-cloud-modal-btn" class="btn btn-icon-only">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <label class="field-label">
+            Cloud Bucket / REST Endpoint URL
+            <input
+              type="text"
+              id="cloud-endpoint-input"
+              placeholder="https://storage.googleapis.com/bot-trees"
+            />
+          </label>
+          <label class="field-label">
+            Target File Name (JSON)
+            <input
+              type="text"
+              id="cloud-filename-input"
+              placeholder="my_bot_script.json"
+            />
+          </label>
+          <label class="field-label">
+            Bearer Token / API Key (Optional)
+            <input
+              type="password"
+              id="cloud-auth-input"
+              placeholder="Optional Authorization header token"
+            />
+          </label>
+          <p class="modal-hint">
+            Uses HTTP <code>PUT</code> with <code>Content-Type: application/json</code>.
+            Falls back to a local snapshot in <code>localStorage</code> if
+            remote CORS/auth fails.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button id="cancel-cloud-modal-btn" class="btn btn-ghost">
+            Cancel
+          </button>
+          <button id="save-cloud-modal-btn" class="btn btn-primary">
+            Save Settings
+          </button>
+        </div>
       </div>
     </div>
 
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="shortcuts-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>
+            <span class="material-symbols-outlined">keyboard</span>
+            Developer Shortcuts
+          </h3>
+          <button id="close-shortcuts-modal-btn" class="btn btn-icon-only">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="modal-body shortcuts-list">
+          <div class="shortcut-row">
+            <span>Search &amp; jump to Node ID</span>
+            <span><kbd>/</kbd> or <kbd>Ctrl</kbd> + <kbd>F</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Move tree / Move individual node</span>
+            <span>Drag canvas / Drag node</span>
+          </div>
+          <div class="shortcut-row">
+            <span>Toggle left JSON &amp; Compiler panel</span>
+            <span><kbd>Ctrl</kbd> + <kbd>J</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Create new standalone node</span>
+            <kbd>N</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span>Add child node to selected node</span>
+            <kbd>A</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span>Connect arrow between two nodes</span>
+            <kbd>C</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span>Open editor for selected node</span>
+            <span><kbd>E</kbd> / <kbd>Enter</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Delete selected leaf node</span>
+            <span><kbd>Delete</kbd> / <kbd>Backspace</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Compile all node scripts</span>
+            <span><kbd>Ctrl</kbd> + <kbd>B</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Dry-run entire tree in sandbox</span>
+            <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Save tree to cloud</span>
+            <span><kbd>Ctrl</kbd> + <kbd>S</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Download JSON output</span>
+            <span><kbd>Ctrl</kbd> + <kbd>D</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Zoom In / Out / Reset</span>
+            <span><kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Cancel Connect Mode / Close Drawer</span>
+            <kbd>Esc</kbd>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
     <script src="index.js"></script>
   </body>
 </html>
